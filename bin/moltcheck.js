@@ -28,6 +28,29 @@ const SEVERITY = {
   low: `${COLORS.blue}LOW${COLORS.reset}`
 };
 
+// SECURITY: Validate URL input
+function validateUrl(input) {
+  // If it's a full URL, validate it
+  if (input.startsWith('http://') || input.startsWith('https://')) {
+    try {
+      const parsed = new URL(input);
+      if (parsed.hostname !== 'github.com') {
+        return { valid: false, error: 'Only GitHub URLs are supported' };
+      }
+      return { valid: true, url: input };
+    } catch {
+      return { valid: false, error: 'Invalid URL format' };
+    }
+  }
+  
+  // If it's a short form (owner/repo), validate characters
+  if (!/^[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_.-]+$/.test(input)) {
+    return { valid: false, error: 'Invalid repository format. Use: owner/repo' };
+  }
+  
+  return { valid: true, url: `https://github.com/${input}` };
+}
+
 async function scan(url, options = {}) {
   const headers = { 'Content-Type': 'application/json' };
   
@@ -177,21 +200,23 @@ async function main() {
     options.apiKey = args[keyIndex + 1];
   }
 
-  // Get URL
-  let url = args[1];
-  if (!url || url.startsWith('--')) {
+  // Get URL input
+  let urlInput = args[1];
+  if (!urlInput || urlInput.startsWith('--')) {
     console.error('Error: URL required');
     console.error('Usage: moltcheck scan <github-url>');
     process.exit(1);
   }
 
-  // Normalize URL
-  if (!url.startsWith('http')) {
-    url = `https://github.com/${url}`;
+  // SECURITY: Validate URL
+  const validation = validateUrl(urlInput);
+  if (!validation.valid) {
+    console.error(`${COLORS.red}Error:${COLORS.reset} ${validation.error}`);
+    process.exit(1);
   }
 
   try {
-    const result = await scan(url, options);
+    const result = await scan(validation.url, options);
     printResult(result, options);
   } catch (err) {
     console.error(`${COLORS.red}Error:${COLORS.reset} ${err.message}`);
