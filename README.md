@@ -37,7 +37,7 @@ Block dangerous skills automatically:
 
 ```bash
 # Add to ~/.bashrc or ~/.zshrc
-molthub_safe() {
+clawdhub_safe() {
   if [ "$1" = "install" ]; then
     echo "🔒 Scanning $2..."
     moltcheck scan "$2" --quiet || {
@@ -45,12 +45,12 @@ molthub_safe() {
       return 1
     }
   fi
-  molthub "$@"
+  clawdhub "$@"
 }
-alias molthub=molthub_safe
+alias clawdhub=clawdhub_safe
 ```
 
-Now `molthub install <skill>` scans first!
+Now `clawdhub install <skill>` scans first!
 
 ## Exit Codes
 
@@ -63,13 +63,13 @@ Now `molthub install <skill>` scans first!
 Use in scripts:
 
 ```bash
-moltcheck scan owner/repo --quiet && molthub install skill-name
+moltcheck scan owner/repo --quiet && clawdhub install skill-name
 ```
 
 ## Pricing
 
 - **Free:** 3 scans/day
-- **API key:** $0.20/scan (bulk discounts available)
+- **Bulk:** $10 for 100 scans, $25 for 500 scans
 
 Get an API key: https://moltcheck.com/buy
 

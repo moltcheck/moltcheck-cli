@@ -125,11 +125,11 @@ ${COLORS.bold}EXAMPLES${COLORS.reset}
   
 ${COLORS.bold}PRE-INSTALL HOOK${COLORS.reset}
   # Add to your shell profile:
-  molthub_safe() {
+  clawdhub_safe() {
     if [ "$1" = "install" ]; then
       moltcheck scan "$2" --quiet || return 1
     fi
-    molthub "$@"
+    clawdhub "$@"
   }
 
 ${COLORS.bold}ENVIRONMENT${COLORS.reset}
